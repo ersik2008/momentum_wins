@@ -1,0 +1,44 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  timezone  String   @default("UTC")
+
+  wins Win[]
+}
+
+model WinCategory {
+  id    String @id @default(uuid())
+  key   String @unique
+  title String
+  icon  String
+  color String
+
+  wins Win[]
+}
+
+model Win {
+  id         String   @id @default(uuid())
+  userId     String
+  categoryId String
+  text       String
+  winDate    DateTime
+  createdAt  DateTime @default(now())
+  isDeleted  Boolean  @default(false)
+  isSynced   Boolean  @default(true)
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category WinCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId, winDate])
+  @@index([categoryId])
+}
